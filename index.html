@@ -625,6 +625,7 @@
       border: 10px solid #fff;
       outline: 1px solid #d5dee8;
     }
+    .qr.locked-qr { filter: blur(3.5px) grayscale(0.4); opacity: 0.4; }
 
     /* progress steps (检验/协助进度) */
     .track { display: grid; gap: 0; }
@@ -1225,42 +1226,87 @@
             <button class="primary" data-action="book">提交预约</button>
           </section>
 
-          <!-- ===================== 阶段2 核销/检验 ===================== -->
-          <section class="stage-screen" data-stage="1" data-step="0">
-            <div class="substep">检查 · <b>第 1 步 / 共 3 步</b> · 支付</div>
-            <div class="hero">
-              <div class="eyebrow">已预约 · 支付方式可二选一</div>
-              <h1 id="bk-hero">三里屯采血点 明天 14:30</h1>
-              <div class="price">¥3000 <span>¥3680</span></div>
-            </div>
+          <!-- 预约成功 · 缴费 + 核销码 + 到检预期 -->
+          <section class="stage-screen" data-stage="0" data-step="2">
+            <div class="substep">预约 · <b>预约成功</b></div>
+            <div class="banner"><i>✓</i><div><strong>预约成功，已为你保留名额</strong><span class="mini">完成缴费即可生成核销码；到检前可随时改约或取消</span></div></div>
 
             <div class="card">
-              <div class="card-title"><h2>订单信息</h2><span class="pill blue">已预约</span></div>
-              <div class="row"><div><strong>检测项目</strong><span class="mini">多癌种早筛检测标准版</span></div><span class="mini">1人份</span></div>
-              <div class="row"><div><strong>受检人</strong><span class="mini" id="subject-info">张女士 · 45岁 · 已完成知情确认</span></div></div>
+              <div class="card-title"><h2>你的预约</h2><span class="pill green">待到检</span></div>
+              <div class="row"><div><strong>采血点</strong><span class="mini" id="bk-ok-place">北京 · 三里屯采血点</span></div><span class="pill blue">导航</span></div>
+              <div class="row"><div><strong>到检时间</strong><span class="mini" id="bk-ok-time">明天 14:30</span></div><span class="pill blue">加日历</span></div>
+              <div class="row"><div><strong>受检人</strong><span class="mini" id="bk-ok-subject">张女士 · 45岁</span></div></div>
             </div>
 
+            <!-- 缴费与核销码：未付上锁，可线上付 / 到场付 -->
             <div class="card">
-              <div class="card-title"><h2>选择支付方式</h2></div>
-              <div class="pay-options" id="pay-options">
-                <div class="pay-option active" data-pay="online"><span class="radio-dot"></span><div><strong>线上支付<span class="perk-tag">推荐</span></strong><p class="mini">现在支付，到场直接采血；未采血可随时全额退。</p></div></div>
-                <div class="pay-option" data-pay="onsite"><span class="radio-dot"></span><div><strong>现场沟通后支付</strong><p class="mini">先保留名额，到现场了解后再付款。</p></div></div>
+              <div class="card-title"><h2>到检核销码</h2><span class="pill orange" id="book-pill">待缴费</span></div>
+              <!-- 已缴费：显示核销二维码 -->
+              <div id="book-code" style="display:none">
+                <div class="code-box">
+                  <div class="qr" aria-hidden="true"></div>
+                  <strong>HX-20260625-0842</strong>
+                </div>
+                <p class="mini" style="margin-top:10px">已缴费。到检时向工作人员出示此核销码即可采血。</p>
+              </div>
+              <!-- 未缴费：核销码上锁 + 缴费入口 -->
+              <div id="book-pending">
+                <p class="mini" style="margin-bottom:12px">名额已保留，<b>完成缴费后展示核销二维码</b>。可现在线上支付，也可到检现场当面缴费。</p>
+                <div class="code-box">
+                  <div class="qr locked-qr" aria-hidden="true"></div>
+                  <strong style="color:var(--muted);font-weight:700">🔒 完成缴费后展示核销码</strong>
+                </div>
+                <div class="price" style="margin-top:14px">¥3000 <span>¥3680</span></div>
+                <button class="primary" style="margin-top:10px" data-action="pay-now-online">立即线上支付 ¥3000</button>
+                <button class="secondary" style="width:100%;margin-top:10px" data-action="go-checkin-onsite">保留名额，到现场沟通后再交费</button>
+                <p class="footnote" style="text-align:center;margin-top:10px">还没完全放心、想再多了解？名额可免费保留，到现场看过、和工作人员聊清楚，再决定是否交费——不急着让你现在掏 3000 元。</p>
               </div>
             </div>
 
-            <button class="primary" id="pay-confirm" data-action="pay">线上支付 ¥3000</button>
+            <div class="card">
+              <div class="card-title"><h2>到检准备 · 请提前了解</h2><span class="pill orange">必读</span></div>
+              <div class="todo">
+                <div class="todo-item"><i>证</i><div><strong>提前 10 分钟到达</strong><span class="mini">带好本人身份证，用于现场核对受检人信息</span></div></div>
+                <div class="todo-item"><i>食</i><div><strong>无需空腹、无需停药</strong><span class="mini">正常吃饭作息即可，仅需抽血约 5 分钟</span></div></div>
+                <div class="todo-item"><i>签</i><div><strong>现场知情面签</strong><span class="mini">工作人员讲解后，现场完成《知情同意书》正式签署</span></div></div>
+              </div>
+              <p class="mini" style="font-weight:800;color:var(--ink);margin:14px 0 8px">到检当天流程</p>
+              <div class="todo">
+                <div class="todo-item"><i>1</i><div><strong>出示核销码 · 身份核对</strong><span class="mini">工作人员扫码并核对受检人信息</span></div></div>
+                <div class="todo-item"><i>2</i><div><strong>知情面签 · 采血</strong><span class="mini">签署知情同意书后采血，约 5 分钟</span></div></div>
+                <div class="todo-item"><i>3</i><div><strong>进入报告跟踪</strong><span class="mini">采血后自动进入检验进度，约 3 天出报告</span></div></div>
+              </div>
+            </div>
+
+            <button class="primary" id="book-goto" style="display:none" data-action="go-checkin">进入到检指引 →</button>
           </section>
 
-          <section class="stage-screen" data-stage="1" data-step="1">
-            <div class="substep">检查 · <b>第 2 步 / 共 3 步</b> · 到检核销</div>
-            <div class="banner"><i>✓</i><div><strong>支付成功</strong><span class="mini">核销码已生效，请于预约时段到检</span></div></div>
-            <div class="card">
+          <!-- ===================== 阶段2 到检核销 / 检验 ===================== -->
+          <section class="stage-screen" data-stage="1" data-step="0">
+            <div class="substep">检查 · <b>第 1 步 / 共 2 步</b> · 到检核销</div>
+            <div class="banner" id="checkin-banner"><i>✓</i><div><strong id="checkin-banner-title">支付成功</strong><span class="mini" id="checkin-banner-sub">核销码已生效，请于预约时段到检</span></div></div>
+
+            <!-- 到场付 · 待缴费：核销码上锁，可现场付 / 也可就地改线上付 -->
+            <div class="card" id="onsite-pending" style="display:none">
+              <div class="card-title"><h2>已选择到场支付</h2><span class="pill orange">待缴费</span></div>
+              <p class="mini" style="margin-bottom:12px">名额已保留，<b>完成缴费后展示核销二维码</b>。可到检现场当面缴费，也可现在直接线上支付、到场免沟通直接采血。</p>
+              <div class="code-box">
+                <div class="qr locked-qr" aria-hidden="true"></div>
+                <strong style="color:var(--muted);font-weight:700">🔒 完成缴费后展示核销码</strong>
+              </div>
+              <button class="primary" style="margin-top:12px" data-action="pay-now-online">立即线上支付 ¥3000</button>
+              <button class="linkbtn" style="width:100%" data-action="onsite-paid">到场当面缴费（现场支付）</button>
+            </div>
+
+            <!-- 已支付（线上 / 到场付完）：核销二维码 -->
+            <div class="card" id="checkin-code">
               <div class="card-title"><h2>到检核销码</h2><span class="pill green">到检可用</span></div>
               <div class="code-box">
                 <div class="qr" aria-hidden="true"></div>
                 <strong>HX-20260625-0842</strong>
               </div>
             </div>
+
             <div class="card">
               <div class="card-title"><h2>到检指引</h2></div>
               <div class="row"><div><strong>地点</strong><span class="mini" id="bk-place">北京 · 三里屯采血点 2 层 A 区</span></div><span class="pill blue">导航</span></div>
@@ -1273,11 +1319,11 @@
                 <div class="todo-item"><i>4</i><div><strong>进入报告跟踪</strong><span class="mini">采血后自动进入检验进度</span></div></div>
               </div>
             </div>
-            <button class="primary" data-action="checkin">模拟：已到场完成采血</button>
+            <button class="primary" id="checkin-btn" data-action="checkin">模拟：已到场完成采血</button>
           </section>
 
-          <section class="stage-screen" data-stage="1" data-step="2">
-            <div class="substep">检查 · <b>第 3 步 / 共 3 步</b> · 检验进度</div>
+          <section class="stage-screen" data-stage="1" data-step="1">
+            <div class="substep">检查 · <b>第 2 步 / 共 2 步</b> · 检验进度</div>
             <div class="card">
               <div class="card-title"><h2>检验进度</h2><span class="pill orange">检测中</span></div>
               <div class="track">
@@ -1973,21 +2019,22 @@
       {
         title: "约前咨询与预约",
         status: "当前阶段：约前咨询",
-        steps: ["产品详情", "预约确认"],
+        steps: ["产品详情", "预约确认", "预约成功"],
         insights: [
           ["价值先讲清", "首屏直接呈现16种高发癌、约86%发病率覆盖，帮助用户理解为什么值得做。"],
           ["决策不孤单", "提供在线咨询入口，犹豫人群先沟通适用性再预约，降低流失。"],
-          ["知情前置", "预约页内置受检人信息与知情确认，规避特殊状态人群的医疗风险。"]
+          ["知情前置", "预约页内置受检人信息与知情确认，规避特殊状态人群的医疗风险。"],
+          ["先确认再付款", "提交预约后先给「预约成功 + 到检准备」（注意事项、当天流程），把履约预期讲透，再引导支付并推荐线上付，减少爽约与现场摩擦。"]
         ]
       },
       {
-        title: "支付、检查与采血",
+        title: "到检核销与采血",
         status: "当前阶段：已预约/待到检",
-        steps: ["支付", "到检核销", "检验进度"],
+        steps: ["到检核销", "检验进度"],
         insights: [
-          ["降低支付门槛", "支持先预约后付，缓解多癌早筛认知浅带来的一次性付款犹豫。"],
-          ["核销态清晰", "支付成功即生成核销码与到检指引，线上付与现场付都能履约。"],
-          ["采血后追踪", "采血后自动切换报告进度，用户无需再找入口、减少焦虑等待。"]
+          ["缴费即出码", "缴费在预约成功页完成（线上付 / 到场付二选一），缴费后才展示核销二维码，逻辑清晰、避免空码。"],
+          ["核销态清晰", "到检核销页随缴费状态自适应：已付显示二维码与到检指引；到场付未付则上锁并支持现场缴费。"],
+          ["采血后追踪", "采血后自动切换检验进度，用户无需再找入口、减少焦虑等待。"]
         ]
       },
       {
@@ -2173,7 +2220,39 @@
       set("#bk-place", `${currentCity} · ${pname}`);
       set("#bk-time", `${day} ${time}，请提前 10 分钟到达`);
       set("#bk-draw", `${day} ${time} · ${pname}`);
+      set("#bk-ok-place", `${currentCity} · ${pname}`);
+      set("#bk-ok-time", `${day} ${time}`);
     }
+
+    // 缴费状态：paid=是否已缴费；payChannel=线上/到场。核销二维码在缴费后才展示。
+    // 预约成功页 与 到检核销页 共用这套状态，二维码上锁/解锁保持一致。
+    let paid = false;
+    let payChannel = null; // 'online' | 'onsite'
+    function setCheckinBanner(title, sub) {
+      const t = document.querySelector("#checkin-banner-title");
+      const s = document.querySelector("#checkin-banner-sub");
+      if (t) t.textContent = title;
+      if (s) s.textContent = sub;
+    }
+    function applyPayViews() {
+      const show = (id, on) => { const el = document.querySelector(id); if (el) el.style.display = on ? "" : "none"; };
+      // 预约成功页
+      show("#book-pending", !paid);
+      show("#book-code", paid);
+      show("#book-goto", paid);
+      const bp = document.querySelector("#book-pill");
+      if (bp) { bp.textContent = paid ? "到检可用" : "待缴费"; bp.className = "pill " + (paid ? "green" : "orange"); }
+      // 到检核销页
+      show("#onsite-pending", !paid);
+      show("#checkin-code", paid);
+      show("#checkin-btn", paid);
+      if (paid) setCheckinBanner("支付成功", payChannel === "onsite" ? "到场缴费已完成，核销码已生效" : "线上支付已完成，核销码已生效");
+      else setCheckinBanner("名额已保留", "完成缴费后即可生成核销码");
+    }
+    function payOnline() { paid = true; payChannel = "online"; applyPayViews(); showToast("线上支付成功，核销二维码已生效"); }
+    function payOnsiteAtCounter() { paid = true; payChannel = "onsite"; applyPayViews(); showToast("到场缴费已完成，核销二维码已生成"); }
+    function chooseOnsiteAndGo() { paid = false; payChannel = "onsite"; applyPayViews(); goTo(1, 0, "已选择到场缴费，到检现场当面付即可"); }
+    applyPayViews();
 
     function renderCities() {
       cityChips.innerHTML = Object.keys(drawCities).map(c =>
@@ -2214,20 +2293,6 @@
       });
     });
 
-    // 支付方式 → 同步底部确认按钮的文案与行为
-    const payConfirm = document.querySelector("#pay-confirm");
-    document.querySelectorAll("#pay-options .pay-option").forEach(opt => {
-      opt.addEventListener("click", () => {
-        if (opt.dataset.pay === "onsite") {
-          payConfirm.textContent = "确认，到场再付";
-          payConfirm.dataset.action = "onsite";
-        } else {
-          payConfirm.textContent = "线上支付 ¥3000";
-          payConfirm.dataset.action = "pay";
-        }
-      });
-    });
-
     // checkbox toggle
     document.querySelectorAll("[data-check]").forEach(c => {
       c.addEventListener("click", () => c.classList.toggle("on"));
@@ -2252,10 +2317,12 @@
     const actions = {
       "consult": () => openIM(),
       "go-book": () => goTo(0, 1),
-      "book":    () => goTo(1, 0, "预约成功，已为你保留名额"),
-      "pay":     () => goTo(1, 1, "支付成功，核销码已生效"),
-      "onsite":  () => goTo(1, 1, "已保留预约，现场沟通后再付"),
-      "checkin": () => goTo(1, 2, "采血完成，已进入检验跟踪"),
+      "book":    () => goTo(0, 2, "预约成功，已为你保留名额"),
+      "pay-now-online": () => payOnline(),
+      "go-checkin-onsite": () => chooseOnsiteAndGo(),
+      "go-checkin": () => goTo(1, 0),
+      "onsite-paid": () => payOnsiteAtCounter(),
+      "checkin": () => goTo(1, 1, "采血完成，已进入检验跟踪"),
       "report-ready": () => goTo(2, 0, "报告已就绪"),
       "save-report": () => showToast("报告图片已保存到相册（示意）"),
       "go-interpret": () => goTo(2, 1),
@@ -2420,6 +2487,8 @@
     function updateSubject(p) {
       const info = document.querySelector("#subject-info");
       if (info) info.textContent = `${p.name} · ${p.age}岁 · 已完成知情确认`;
+      const okSub = document.querySelector("#bk-ok-subject");
+      if (okSub) okSub.textContent = `${p.name} · ${p.age}岁`;
       const nm = document.querySelector("#subject-name"); if (nm) nm.value = p.name;
       const ag = document.querySelector("#subject-age"); if (ag) ag.value = p.age;
     }
